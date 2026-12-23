@@ -1,0 +1,125 @@
+import IPython
+
+html_code = """
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>AutoSanad Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+            text-align: center;
+        }
+        .card {
+            background: #fdfefe;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        textarea, input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            box-sizing: border-box;
+        }
+        .result-box {
+            background: #f8fafc;
+            border-left: 4px solid #10b981;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 4px;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>لوحة تحكم AutoSanad الذكية</h1>
+        
+        <div class="card">
+            <h3>1. نظام فحص ومعالجة النصوص (Normalization)</h3>
+            <input type="text" id="normInput" value="الصِّيَانَة في الورشة ٢٧">
+            <button class="btn" onclick="processNorm()">معالجة النص</button>
+            <div class="result-box" id="normResult">اضغط على الزر لرؤية النتيجة...</div>
+        </div>
+
+        <div class="card">
+            <h3>2. التحقق من سياسة التعويضات والأعطال</h3>
+            <label>رمز الخدمة (مثال: W3 أو S21):</label>
+            <input type="text" id="serviceCode" value="W3">
+            <label>مدة التأخير بالدقائق:</label>
+            <input type="number" id="delayMinutes" value="12">
+            <button class="btn" onclick="checkPolicy()">فحص الأهلية</button>
+            <div class="result-box" id="policyResult">النتيجة ستظهر هنا...</div>
+        </div>
+    </div>
+
+    <script>
+        function normaliseAr(text) {
+            let normalised = text.replace(/[٠١٢٣٤٥٦٧٨٩]/g, function(d) {
+                return d.charCodeAt(0) - 1632;
+            });
+            normalised = normalised.replace(/[\u064B-\u0652\u0640]/g, "");
+            normalised = normalised.replace(/[أإآ]/g, "ا");
+            normalised = normalised.replace(/ة/g, "ه").replace(/ى/g, "ي");
+            return normalised.toLowerCase();
+        }
+
+        function processNorm() {
+            const input = document.getElementById('normInput').value;
+            const output = normaliseAr(input);
+            document.getElementById('normResult').innerText = `النص الأصلي: ${input}\nالنص المعالج: ${output}`;
+        }
+
+        function checkPolicy() {
+            const code = document.getElementById('serviceCode').value.toUpperCase();
+            const delay = parseInt(document.getElementById('delayMinutes').value);
+            const limit = code.startsWith('W') ? 15 : 25;
+            const eligible = delay >= limit;
+            
+            document.getElementById('policyResult').innerText = 
+                `رمز الخدمة: ${code}\n` +
+                `الحد المسموح للتأخير: ${limit} دقيقة\n` +
+                `التأخير المدخل: ${delay} دقيقة\n` +
+                `حالة الاستحقاق: ${eligible ? 'مؤهل للتعويض ✔️' : 'غير مؤهل للتعويض ❌'}`;
+        }
+    </script>
+</body>
+</html>
+"""
+
+IPython.display.display(IPython.display.HTML(html_code))
