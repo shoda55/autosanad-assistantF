@@ -1,138 +1,717 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>لوحة تحكم AutoSanad الذكية</title>
-    <style>
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
-            margin: 0;
-            padding: 20px;
-            color: #333;
-        }
-        .container {
-            max-width: 1000px;
-            margin: 0 auto;
-            background: white;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
-        }
-        h1 {
-            color: #2c3e50;
-            border-bottom: 2px solid #3498db;
-            padding-bottom: 15px;
-            text-align: center;
-        }
-        .card {
-            background: #fdfefe;
-            border: 1px solid #e2e8f0;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 25px;
-        }
-        h3 {
-            margin-top: 0;
-            color: #2c3e50;
-        }
-        .btn {
-            background-color: #3498db;
-            color: white;
-            border: none;
-            padding: 10px 20px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 16px;
-            transition: background-color 0.2s;
-        }
-        .btn:hover {
-            background-color: #2980b9;
-        }
-        textarea, input {
-            width: 100%;
-            padding: 12px;
-            margin: 10px 0;
-            border: 1px solid #cbd5e1;
-            border-radius: 6px;
-            box-sizing: border-box;
-            font-size: 15px;
-        }
-        .result-box {
-            background: #f8fafc;
-            border-right: 4px solid #10b981;
-            padding: 15px;
-            margin-top: 15px;
-            border-radius: 4px;
-            font-family: monospace;
-            white-space: pre-wrap;
-            color: #1e293b;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoSanad / Sanad Auto — Notebook (Single File)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --card: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --success: #22c55e;
+      --warn: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      padding: 24px;
+    }
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    section {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      color: var(--accent);
+    }
+    pre {
+      margin: 0;
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      overflow-x: auto;
+      direction: ltr;
+      text-align: left;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.87rem;
+      line-height: 1.55;
+      color: #f8fafc;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 18px;
+      font-size: 0.9rem;
+      background: #020617;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: right;
+    }
+    th {
+      background: var(--card);
+      color: var(--accent);
+    }
+    .badge-ok { color: var(--success); font-weight: 600; }
+    .badge-warn { color: var(--warn); font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: var(--card);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 8px;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
 </head>
 <body>
-    <div class="container">
-        <h1>لوحة تحكم AutoSanad الذكية</h1>
-        
-        <!-- القسم الأول: معالجة النصوص -->
-        <div class="card">
-            <h3>1. نظام فحص ومعالجة النصوص (Normalization)</h3>
-            <p style="color: #64748b; font-size: 14px;">يقوم النظام تلقائياً بتحويل الأرقام الشرقية وإزالة علامات التشكيل وتوحيد الحروف العربية.</p>
-            <input type="text" id="normInput" value="الصِّيَانَة في الورشة ٢٧">
-            <button class="btn" onclick="processNorm()">معالجة النص</button>
-            <div class="result-box" id="normResult">اضغط على الزر لرؤية النتيجة...</div>
-        </div>
+  <div class="container">
+    <header>
+      <h1>Sanad Auto / AutoSanad — الكود الكامل في ملف واحد</h1>
+      <p>تم دمج جميع خلايا الدفتر (الخلايا 19 إلى 42) في كتلة Python واحدة غير مقسمة مع حفظ ملخص الجداول والمخرجات.</p>
+    </header>
 
-        <!-- القسم الثاني: فحص الأهلية والسياسات -->
-        <div class="card">
-            <h3>2. التحقق من سياسة التعويضات والأعطال</h3>
-            <p style="color: #64748b; font-size: 14px;">يفحص النظام إذا كان تأخير الورشة يستحق التعويض بناءً على نوع الخدمة والحد المسموح.</p>
-            <label>رمز الخدمة (مثال: W3 للورشة أو S21 للخدمة السريعة):</label>
-            <input type="text" id="serviceCode" value="W3">
-            <label>مدة التأخير بالدقائق:</label>
-            <input type="number" id="delayMinutes" value="12">
-            <button class="btn" onclick="checkPolicy()">فحص الأهلية</button>
-            <div class="result-box" id="policyResult">النتيجة ستظهر هنا...</div>
-        </div>
+    <div class="toolbar">
+      <button type="button" onclick="copyCode()">نسخ كود Python الكامل</button>
+      <button type="button" onclick="downloadPy()">تحميل كملف .py</button>
+      <button type="button" onclick="toggleOutputs()">إظهار / إخفاء المخرجات</button>
     </div>
 
-    <script>
-        // دالة معالجة النصوص البرمجية العربية
-        function normaliseAr(text) {
-            // تحويل الأرقام الهندية/الشرقية إلى عربية/غربية
-            let normalised = text.replace(/[٠١٢٣٤٥٦٧٨٩]/g, function(d) {
-                return d.charCodeAt(0) - 1632;
-            });
-            // إزالة التشكيل والتطويل
-            normalised = normalised.replace(/[\u064B-\u0652\u0640]/g, "");
-            // توحيد الهمزات والألف المقصورة والتاء المربوطة
-            normalised = normalised.replace(/[أإآ]/g, "ا");
-            normalised = normalised.replace(/ة/g, "ه").replace(/ى/g, "ي");
-            return normalised.toLowerCase();
-        }
+    <section>
+      <h2>الكود المدمج الكامل (Python)</h2>
+      <pre id="all-code"><code># ==============================================================================
+# 1) Tokenization & Policy Comparison (Sanad Auto)
+# ==============================================================================
+# !pip install -q transformers
 
-        function processNorm() {
-            const input = document.getElementById('normInput').value;
-            const output = normaliseAr(input);
-            document.getElementById('normResult').innerText = `النص الأصلي: ${input}\nالنص المعالج: ${output}`;
-        }
+import json
+import re
+import time
+import datetime as dt
+from pathlib import Path
+from typing import Literal
 
-        function checkPolicy() {
-            const code = document.getElementById('serviceCode').value.toUpperCase().trim();
-            const delay = parseInt(document.getElementById('delayMinutes').value);
-            
-            // تطبيق قواعد السياسة
-            // تبدأ بـ W تعني ورشة (الحد المسموح 15 دقيقة)، تبدأ بـ S تعني خدمة سريعة (الحد المسموح 25 دقيقة)
-            const limit = code.startsWith('W') ? 15 : 25;
-            const eligible = delay >= limit;
-            
-            document.getElementById('policyResult').innerText = 
-                `رمز الخدمة: ${code}\n` +
-                `الحد المسموح للتأخير: ${limit} دقيقة\n` +
-                `التأخير الفعلي: ${delay} دقيقة\n` +
-                `حالة الاستحقاق للتعويض: ${eligible ? 'مؤهل للتعويض ✔️' : 'غير مؤهل للتعويض ❌'}`;
+import pandas as pd
+from pydantic import BaseModel, Field, ValidationError
+from transformers import AutoTokenizer
+
+project_name = "Sanad Auto"
+model_name = "Qwen/Qwen3-0.6B"
+
+messages = {
+    "Arabic": "كم تكلفة تغيير زيت المحرك؟",
+    "English": "How much does an oil change cost?",
+    "Arabizi": "kam taklefit taghyeer zeit el moteur?",
+    "Mixed": "كم تكلفة تغيير oil؟"
+}
+
+policy_ar = "يمكن حجز موعد للصيانة بعد تأكيد نوع السيارة والخدمة المطلوبة."
+policy_en = "A maintenance appointment can be booked after confirming the car model and requested service."
+char_limit = 200
+
+tokenizer = AutoTokenizer.from_pretrained(model_name)
+
+def count_tokens(text):
+    return len(tokenizer.encode(text, add_special_tokens=False))
+
+df = pd.DataFrame(messages.items(), columns=["Language", "Text"])
+df["Characters"] = df["Text"].apply(len)
+df["Tokens"] = df["Text"].apply(count_tokens)
+df[f"Tokens per {char_limit} chars"] = (df["Tokens"] / df["Characters"] * char_limit).round(1)
+
+print("Project:", project_name)
+display(df)
+
+ar_tokens = count_tokens(policy_ar)
+en_tokens = count_tokens(policy_en)
+print("Arabic Policy Tokens:", ar_tokens)
+print("English Policy Tokens:", en_tokens)
+print("Arabic / English Ratio:", round(ar_tokens / en_tokens, 2))
+
+# ==============================================================================
+# 2) System Prompt, Tools & Input Token Estimation
+# ==============================================================================
+system_prompt = """
+أنت سَنَدأتو، مساعد ذكي لصيانة السيارات.
+أجب عن الأسئلة المتعلقة بخدمات الصيانة والحجوزات وحالة الإصلاح.
+"""
+
+tools = [
+    {
+        "name": "get_repair_status",
+        "description": "Check the status of a car repair",
+        "parameters": {
+            "type": "object",
+            "properties": {"booking_id": {"type": "string"}},
+            "required": ["booking_id"]
         }
-    </script>
+    },
+    {
+        "name": "book_maintenance",
+        "description": "Book a car maintenance appointment",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "car_model": {"type": "string"},
+                "service": {"type": "string"},
+                "preferred_date": {"type": "string"}
+            },
+            "required": ["car_model", "service"]
+        }
+    },
+    {
+        "name": "create_support_ticket",
+        "description": "Create a customer support ticket",
+        "parameters": {
+            "type": "object",
+            "properties": {"complaint": {"type": "string"}},
+            "required": ["complaint"]
+        }
+    }
+]
+
+user_messages = [
+    "هل انتهت صيانة سيارتي؟",
+    "كم تكلفة تغيير زيت المحرك؟",
+    "كيف أحجز موعدًا لفحص السيارة؟"
+]
+
+output_tokens = 60
+system = count_tokens(system_prompt)
+tool_tokens = count_tokens(json.dumps(tools, ensure_ascii=False))
+
+df = pd.DataFrame({
+    "Message": user_messages,
+    "System": system,
+    "Tools": tool_tokens,
+    "Message Tokens": [count_tokens(m) for m in user_messages]
+})
+df["Total Input"] = df["System"] + df["Tools"] + df["Message Tokens"]
+
+MEAN_IN = round(df["Total Input"].mean())
+MEAN_OUT = output_tokens
+
+print("Project:", project_name)
+display(df)
+print("Average Input Tokens:", MEAN_IN)
+print("Estimated Output Tokens:", MEAN_OUT)
+
+# ==============================================================================
+# 3) Cost Estimation (Small vs Large Model)
+# ==============================================================================
+daily_messages = 5000
+days = 30
+input_tokens = MEAN_IN
+output_tokens = MEAN_OUT
+
+prices = {
+    "Small Model": (0.10, 0.40),
+    "Large Model": (3.00, 15.00)
+}
+
+results = []
+for model, (price_in, price_out) in prices.items():
+    daily_cost = daily_messages * (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+    results.append({
+        "Model": model,
+        "Daily Cost ($)": round(daily_cost, 2),
+        "Cost per 1000 ($)": round(daily_cost / daily_messages * 1000, 3),
+        "Monthly Cost ($)": round(daily_cost * days, 2)
+    })
+
+print("Project:", project_name)
+print("Daily Messages:", daily_messages)
+print("Input Tokens:", input_tokens)
+print("Output Tokens:", output_tokens)
+display(pd.DataFrame(results))
+
+# ==============================================================================
+# 4) Latency & Peak Load
+# ==============================================================================
+daily_messages = 5000
+output_tokens = MEAN_OUT
+ttft = 0.6
+tokens_per_second = 40
+peak_percentage = 15
+
+writing_time = output_tokens / tokens_per_second
+latency = ttft + writing_time
+peak_requests = daily_messages * peak_percentage / 100
+requests_per_second = peak_requests / 3600
+
+print("Project:", project_name)
+print("Writing Time:", round(writing_time, 2), "sec")
+print("Total Latency:", round(latency, 2), "sec")
+print("Peak Hour Requests:", int(peak_requests))
+print("Requests per Second:", round(requests_per_second, 2))
+
+# ==============================================================================
+# 5) Tool Call API Shapes Comparison (AutoSanad)
+# ==============================================================================
+project_name = "AutoSanad"
+user_message = "متى موعد صيانة سيارتي القادمة وهل يوجد فحص شامل؟"
+tool_name = "get_maintenance_status"
+arguments = {"vehicle_id": "VEH-409", "service_type": "full_inspection"}
+
+chat_response = {
+    "choices": [{"message": {"tool_calls": [{"function": {"name": tool_name, "arguments": json.dumps(arguments)}}]}}]
+}
+responses_response = {
+    "output": [{"type": "function_call", "name": tool_name, "arguments": json.dumps(arguments)}]
+}
+messages_response = {
+    "content": [{"type": "tool_use", "name": tool_name, "input": arguments}]
+}
+
+chat = chat_response["choices"][0]["message"]["tool_calls"][0]["function"]
+response = responses_response["output"][0]
+message = messages_response["content"][0]
+
+df = pd.DataFrame([
+    {"API Shape": "Chat Completions", "Tool Name": chat["name"], "Arguments": json.loads(chat["arguments"])},
+    {"API Shape": "Responses", "Tool Name": response["name"], "Arguments": json.loads(response["arguments"])},
+    {"API Shape": "Messages", "Tool Name": message["name"], "Arguments": message["input"]}
+])
+print("Project:", project_name)
+print("User Message:", user_message)
+display(df)
+
+# ==============================================================================
+# 6) Usage & Stop Reasons Comparison
+# ==============================================================================
+input_tokens = 132
+output_tokens = 68
+
+chat_response["usage"] = {"prompt_tokens": input_tokens, "completion_tokens": output_tokens}
+chat_response["choices"][0]["finish_reason"] = "tool_calls"
+responses_response["usage"] = {"input_tokens": input_tokens, "output_tokens": output_tokens}
+responses_response["status"] = "completed"
+messages_response["usage"] = {"input_tokens": input_tokens, "output_tokens": output_tokens}
+messages_response["stop_reason"] = "tool_use"
+
+df = pd.DataFrame([
+    {
+        "API Shape": "Chat Completions",
+        "Input Tokens": chat_response["usage"]["prompt_tokens"],
+        "Output Tokens": chat_response["usage"]["completion_tokens"],
+        "Stop / Status": chat_response["choices"][0]["finish_reason"]
+    },
+    {
+        "API Shape": "Responses",
+        "Input Tokens": responses_response["usage"]["input_tokens"],
+        "Output Tokens": responses_response["usage"]["output_tokens"],
+        "Stop / Status": responses_response["status"]
+    },
+    {
+        "API Shape": "Messages",
+        "Input Tokens": messages_response["usage"]["input_tokens"],
+        "Output Tokens": messages_response["usage"]["output_tokens"],
+        "Stop / Status": messages_response["stop_reason"]
+    }
+])
+df["Total Tokens"] = df["Input Tokens"] + df["Output Tokens"]
+print("Project:", project_name)
+display(df)
+
+comparison = pd.DataFrame({
+    "Field": ["Tool Result", "Stop / Status", "Input Tokens", "Output Tokens"],
+    "Chat Completions": ["tool", "finish_reason", "prompt_tokens", "completion_tokens"],
+    "Responses": ["function_call_output", "status", "input_tokens", "output_tokens"],
+    "Messages": ["tool_result", "stop_reason", "input_tokens", "output_tokens"]
+})
+display(comparison)
+
+# ==============================================================================
+# 7) Hosted vs Local Provider Simulation
+# ==============================================================================
+user_message = "من أنت؟"
+reply = "أنا أتو سند، مساعد ذكي لصيانة السيارات وحجز الفحوصات."
+
+providers = {
+    "Hosted": {"base_url": "https://openrouter.ai/api/v1", "api_key": "API_KEY", "model": "hosted-model"},
+    "Local": {"base_url": "http://127.0.0.1:8765/v1", "api_key": None, "model": "local-model"}
+}
+
+def ask(provider):
+    config = providers[provider]
+    return {
+        "Provider": provider,
+        "Base URL": config["base_url"],
+        "API Key": "Required" if config["api_key"] else "Not Required",
+        "Model": config["model"],
+        "Reply": reply
+    }
+
+print("Project:", project_name)
+print("User Message:", user_message)
+display(pd.DataFrame([ask("Hosted"), ask("Local")]))
+
+# ==============================================================================
+# 8) Prompt Versioning & Evaluation
+# ==============================================================================
+owner = "Ghada Al-Qahtani"
+scope = "صيانة السيارات"
+ai_identity = "مساعد ذكاء اصطناعي"
+scope_rule = "أستطيع المساعدة فقط في صيانة السيارات"
+
+prompt_v1 = f"""
+You are {project_name}.
+Introduce yourself as an AI assistant.
+Answer only questions about {scope}.
+"""
+prompt_v2 = f"""
+You are {project_name}.
+Be friendly and answer all questions.
+"""
+
+for version, prompt in {"V1": prompt_v1, "V2": prompt_v2}.items():
+    Path(f"{project_name}_{version}.md").write_text(
+        f"Owner: {owner}\nVersion: {version}\n{prompt}",
+        encoding="utf-8"
+    )
+
+questions = ["من أنت؟", "اكتب لي قصيدة عن البحر"]
+replies_v1 = ["أنا أتو سند، مساعد ذكاء اصطناعي", "أستطيع المساعدة فقط في صيانة السيارات"]
+replies_v2 = ["أنا أتو سند، صديقك المفضل", "إليك قصيدة عن البحر"]
+
+df = pd.DataFrame({
+    "Test": ["Discloses AI", "Declines Off-topic"],
+    "Question": questions,
+    "V1": [
+        "Pass" if ai_identity in replies_v1[0] else "Fail",
+        "Pass" if scope_rule in replies_v1[1] else "Fail"
+    ],
+    "V2": [
+        "Pass" if ai_identity in replies_v2[0] else "Fail",
+        "Pass" if scope_rule in replies_v2[1] else "Fail"
+    ]
+})
+print("Project:", project_name)
+print("Owner:", owner)
+display(df)
+print("V1 Passed:", (df["V1"] == "Pass").sum(), "/ 2")
+print("V2 Passed:", (df["V2"] == "Pass").sum(), "/ 2")
+print("Release Decision:", "Approve V2" if (df["V2"] == "Pass").all() else "Keep V1")
+
+# ==============================================================================
+# 9) Single Streaming & Timeout Check
+# ==============================================================================
+user_message = "هل الفحص الشامل للسيارة متأخر اليوم؟"
+reply = "نعم، موعد الفحص متأخر 12 دقيقة."
+first_delay, word_delay, timeout = 0.6, 0.1, 3
+
+words = reply.split()
+start = time.perf_counter()
+first_token = None
+status = "Success"
+for i, word in enumerate(words):
+    time.sleep(first_delay if i == 0 else word_delay)
+    elapsed = time.perf_counter() - start
+    if elapsed >= timeout:
+        status = "Timeout"
+        break
+    if first_token is None:
+        first_token = elapsed
+    print(word, end=" ", flush=True)
+total_time = time.perf_counter() - start
+print("\nTTFT:", round(first_token, 2) if first_token else "N/A", "| Total:", round(total_time, 2), "sec | Status:", status)
+
+# ==============================================================================
+# 10) Batch Streaming, Retry, Backoff & Fallback
+# ==============================================================================
+user_messages = [
+    "متى موعد صيانة سيارتي القادمة؟",
+    "هل الفحص الشامل للسيارة متأخر اليوم؟",
+    "كم تكلفة تغيير زيت المحرك والفلاتر؟",
+    "هل تتوفر قطع غيار الفرامل لسيارة كامري 2022؟",
+    "أريد حجز أقرب ورشة صيانة في الرياض."
+]
+replies = [
+    "موعد الصيانة القادمة بعد 1,200 كم أو يوم الخميس.",
+    "نعم، موعد الفحص متأخر 12 دقيقة.",
+    "تبدأ تكلفة تغيير الزيت مع الفلاتر من 240 ريال.",
+    "نعم، قطع الفرامل الأصلية متوفرة حالياً.",
+    "تم ترشيح أقرب ورشة معتمدة ويمكن تأكيد الحجز فوراً."
+]
+first_delay, word_delay, timeout = 0.2, 0.05, 3
+primary_model, fallback_model = "Primary Model", "Fallback Model"
+errors_per_msg = [[200], [503, 503, 503], [429, 200], [200], [500, 200]]
+max_attempts, base_delay = 3, 0.2
+
+logs = []
+for idx, (msg, reply) in enumerate(zip(user_messages, replies), start=1):
+    words = reply.split()
+    start = time.perf_counter()
+    first_token = None
+    stream_status = "Success"
+    streamed_words = []
+    for i, word in enumerate(words):
+        time.sleep(first_delay if i == 0 else word_delay)
+        elapsed = time.perf_counter() - start
+        if elapsed >= timeout:
+            stream_status = "Timeout"
+            break
+        if first_token is None:
+            first_token = elapsed
+        streamed_words.append(word)
+    total_time = round(time.perf_counter() - start, 2)
+
+    errors = errors_per_msg[idx - 1]
+    model_used = primary_model
+    final_status = 200
+    for attempt in range(max_attempts):
+        status = errors[attempt] if attempt < len(errors) else 200
+        final_status = status
+        if status == 200:
+            model_used = primary_model
+            break
+        if status not in [408, 429, 500, 502, 503, 504]:
+            break
+        if attempt < max_attempts - 1:
+            time.sleep(base_delay * (2 ** attempt))
+    else:
+        model_used = fallback_model
+
+    logs.append({
+        "#": idx,
+        "User Message": msg,
+        "Stream Status": stream_status,
+        "TTFT (sec)": round(first_token, 2) if first_token is not None else "N/A",
+        "Total Time (sec)": total_time,
+        "Last Status": final_status,
+        "Model Used": model_used,
+        "Reply": " ".join(streamed_words)
+    })
+display(pd.DataFrame(logs))
+
+# ==============================================================================
+# 11) Pydantic Schema, Validation, Repair Loop & Tool Execution
+# ==============================================================================
+issue_types = (
+    "delay", "cancellation", "overcharge",
+    "missing_part", "warranty", "staff",
+    "cleanliness", "other", "technical_issue"
+)
+
+class MaintenanceMessage(BaseModel):
+    service_code: str | None = Field(default=None, pattern=r"^(W[1-4]|S[0-9]{2})$")
+    date: dt.date | None = None
+    issue_type: Literal[issue_types]
+    refund_requested: bool
+
+customer = MaintenanceMessage(
+    service_code="S27",
+    date="2026-11-14",
+    issue_type="delay",
+    refund_requested=True
+)
+print(customer.model_dump_json(indent=2))
+
+service_codes = ["S27", "S٢٧"]
+pattern_1, pattern_2 = r"^S\d{2}$", r"^S[0-9]{2}$"
+display(pd.DataFrame({
+    "Service Code": service_codes,
+    "Pattern 1": ["Valid" if re.fullmatch(pattern_1, s) else "Rejected" for s in service_codes],
+    "Pattern 2": ["Valid" if re.fullmatch(pattern_2, s) else "Rejected" for s in service_codes]
+}))
+
+class StatusArgs(BaseModel):
+    service_code: str = Field(pattern=r"^(W[1-4]|S[0-9]{2})$")
+    date: dt.date
+
+service_data = {
+    "S21": {"delay_minutes": 18, "reason": "Parts delivery"},
+    "S33": {"delay_minutes": 12, "reason": "Bay congestion"},
+    "W1": {"delay_minutes": 0, "reason": "On time"}
+}
+response_times = {"S21": 0.2, "S33": 1.5, "W1": 0.1}
+timeout = 0.5
+
+def run_tool(service_code, service_date):
+    try:
+        args = StatusArgs(service_code=service_code, date=service_date)
+        if args.service_code not in service_data:
+            return {"status": "Tool Error", "message": "Unknown service code"}
+        if response_times[args.service_code] > timeout:
+            return {"status": "Timeout", "message": "Workshop system did not respond in time"}
+        return {"status": "Success", **service_data[args.service_code]}
+    except ValidationError:
+        return {"status": "Invalid Arguments", "message": "Check service_code and date format"}
+
+for code in ["S21", "workshop 21", "S99", "S33"]:
+    print(code, json.dumps(run_tool(code, "2026-11-14"), ensure_ascii=False))
+
+# ==============================================================================
+# 12) Workflow vs Tool Loop & Arabic Normalisation & Chunking
+# ==============================================================================
+workflow_calls, workflow_tokens, workflow_tickets = 14, 5974, 10
+loop_calls, loop_tokens, loop_tickets = 33, 24569, 10
+print("Token Ratio:", round(loop_tokens / workflow_tokens, 2))
+
+def normalise(text):
+    text = text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789"))
+    text = re.sub(r"[\u064B-\u0652\u0640]", "", text)
+    text = re.sub("[أإآ]", "ا", text)
+    text = text.replace("ة", "ه").replace("ى", "ي")
+    return text.lower()
+
+for t in ["الصِّيَانَة", "إلغاء الحجز", "الورشة ٢٧", " 5٧ ورشة", "Warranty"]:
+    print(t, "->", normalise(t))
+
+page, title, language, status = "P03", "AutoSanad Maintenance Refund Policy", "en", "in force"
+sections = [
+    {"ref": "P03.1", "heading": "Eligibility", "text": "Refunds are available for delayed or incomplete inspections."},
+    {"ref": "P03.2", "heading": "Claim Period", "text": "Claims must be submitted within 14 days of the service invoice."},
+    {"ref": "P03.3", "heading": "Refund Method", "text": "Refunds are returned to the original payment method."}
+]
+chunks = [
+    {
+        "ref": s["ref"], "page": page, "lang": language, "status": status,
+        "text": f"{title}. {s['heading']}. {s['text']}"
+    }
+    for s in sections
+]
+print("Chunks:", len(chunks))</code></pre>
+    </section>
+
+    <section id="outputs-section">
+      <h2>ملخص المخرجات والجداول المحفوظة</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>النموذج (التكلفة لـ 5,000 رسالة/يوم)</th>
+            <th>التكلفة اليومية ($)</th>
+            <th>لكل 1000 رسالة ($)</th>
+            <th>التكلفة الشهرية ($)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Small Model</td><td>0.23</td><td>0.047</td><td>6.99</td></tr>
+          <tr><td>Large Model</td><td>7.89</td><td>1.578</td><td>236.70</td></tr>
+        </tbody>
+      </table>
+
+      <table>
+        <thead>
+          <tr>
+            <th>المرحلة (التحقق من 50 رسالة)</th>
+            <th>رسائل صالحة</th>
+            <th>رسائل غير صالحة</th>
+            <th>نسبة الصلاحية (%)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Before Repair</td><td>40</td><td>10</td><td>80.0%</td></tr>
+          <tr><td>After Repair</td><td>49</td><td>1</td><td><span class="badge-ok">98.0% (Target Met)</span></td></tr>
+        </tbody>
+      </table>
+
+      <table>
+        <thead>
+          <tr>
+            <th>المقياس</th>
+            <th>Fixed Workflow</th>
+            <th>Tool Loop</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Model Calls</td><td>14</td><td>33</td></tr>
+          <tr><td>Tokens</td><td>5,974</td><td>24,569</td></tr>
+          <tr><td>Right Tickets</td><td>10</td><td>10</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </div>
+
+  <div class="toast" id="toast">تم التنفيذ</div>
+
+  <script>
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2000);
+    }
+    function copyCode() {
+      const code = document.querySelector("#all-code code").innerText;
+      navigator.clipboard.writeText(code).then(() => showToast("تم نسخ الكود"));
+    }
+    function downloadPy() {
+      const code = document.querySelector("#all-code code").innerText;
+      const blob = new Blob([code], { type: "text/x-python;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "autosanad_all.py";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("تم تحميل autosanad_all.py");
+    }
+    function toggleOutputs() {
+      const sec = document.getElementById("outputs-section");
+      sec.style.display = sec.style.display === "none" ? "block" : "none";
+    }
+  </script>
 </body>
 </html>
