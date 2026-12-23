@@ -1,11 +1,9 @@
-import IPython
-
-html_code = """
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <title>AutoSanad Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم AutoSanad الذكية</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -25,7 +23,7 @@ html_code = """
         h1 {
             color: #2c3e50;
             border-bottom: 2px solid #3498db;
-            padding-bottom: 10px;
+            padding-bottom: 15px;
             text-align: center;
         }
         .card {
@@ -33,7 +31,11 @@ html_code = """
             border: 1px solid #e2e8f0;
             border-radius: 8px;
             padding: 20px;
-            margin-bottom: 20px;
+            margin-bottom: 25px;
+        }
+        h3 {
+            margin-top: 0;
+            color: #2c3e50;
         }
         .btn {
             background-color: #3498db;
@@ -43,6 +45,7 @@ html_code = """
             border-radius: 6px;
             cursor: pointer;
             font-size: 16px;
+            transition: background-color 0.2s;
         }
         .btn:hover {
             background-color: #2980b9;
@@ -54,15 +57,17 @@ html_code = """
             border: 1px solid #cbd5e1;
             border-radius: 6px;
             box-sizing: border-box;
+            font-size: 15px;
         }
         .result-box {
             background: #f8fafc;
-            border-left: 4px solid #10b981;
+            border-right: 4px solid #10b981;
             padding: 15px;
             margin-top: 15px;
             border-radius: 4px;
             font-family: monospace;
             white-space: pre-wrap;
+            color: #1e293b;
         }
     </style>
 </head>
@@ -70,16 +75,20 @@ html_code = """
     <div class="container">
         <h1>لوحة تحكم AutoSanad الذكية</h1>
         
+        <!-- القسم الأول: معالجة النصوص -->
         <div class="card">
             <h3>1. نظام فحص ومعالجة النصوص (Normalization)</h3>
+            <p style="color: #64748b; font-size: 14px;">يقوم النظام تلقائياً بتحويل الأرقام الشرقية وإزالة علامات التشكيل وتوحيد الحروف العربية.</p>
             <input type="text" id="normInput" value="الصِّيَانَة في الورشة ٢٧">
             <button class="btn" onclick="processNorm()">معالجة النص</button>
             <div class="result-box" id="normResult">اضغط على الزر لرؤية النتيجة...</div>
         </div>
 
+        <!-- القسم الثاني: فحص الأهلية والسياسات -->
         <div class="card">
             <h3>2. التحقق من سياسة التعويضات والأعطال</h3>
-            <label>رمز الخدمة (مثال: W3 أو S21):</label>
+            <p style="color: #64748b; font-size: 14px;">يفحص النظام إذا كان تأخير الورشة يستحق التعويض بناءً على نوع الخدمة والحد المسموح.</p>
+            <label>رمز الخدمة (مثال: W3 للورشة أو S21 للخدمة السريعة):</label>
             <input type="text" id="serviceCode" value="W3">
             <label>مدة التأخير بالدقائق:</label>
             <input type="number" id="delayMinutes" value="12">
@@ -89,11 +98,15 @@ html_code = """
     </div>
 
     <script>
+        // دالة معالجة النصوص البرمجية العربية
         function normaliseAr(text) {
+            // تحويل الأرقام الهندية/الشرقية إلى عربية/غربية
             let normalised = text.replace(/[٠١٢٣٤٥٦٧٨٩]/g, function(d) {
                 return d.charCodeAt(0) - 1632;
             });
+            // إزالة التشكيل والتطويل
             normalised = normalised.replace(/[\u064B-\u0652\u0640]/g, "");
+            // توحيد الهمزات والألف المقصورة والتاء المربوطة
             normalised = normalised.replace(/[أإآ]/g, "ا");
             normalised = normalised.replace(/ة/g, "ه").replace(/ى/g, "ي");
             return normalised.toLowerCase();
@@ -106,20 +119,20 @@ html_code = """
         }
 
         function checkPolicy() {
-            const code = document.getElementById('serviceCode').value.toUpperCase();
+            const code = document.getElementById('serviceCode').value.toUpperCase().trim();
             const delay = parseInt(document.getElementById('delayMinutes').value);
+            
+            // تطبيق قواعد السياسة
+            // تبدأ بـ W تعني ورشة (الحد المسموح 15 دقيقة)، تبدأ بـ S تعني خدمة سريعة (الحد المسموح 25 دقيقة)
             const limit = code.startsWith('W') ? 15 : 25;
             const eligible = delay >= limit;
             
             document.getElementById('policyResult').innerText = 
                 `رمز الخدمة: ${code}\n` +
                 `الحد المسموح للتأخير: ${limit} دقيقة\n` +
-                `التأخير المدخل: ${delay} دقيقة\n` +
-                `حالة الاستحقاق: ${eligible ? 'مؤهل للتعويض ✔️' : 'غير مؤهل للتعويض ❌'}`;
+                `التأخير الفعلي: ${delay} دقيقة\n` +
+                `حالة الاستحقاق للتعويض: ${eligible ? 'مؤهل للتعويض ✔️' : 'غير مؤهل للتعويض ❌'}`;
         }
     </script>
 </body>
 </html>
-"""
-
-IPython.display.display(IPython.display.HTML(html_code))
